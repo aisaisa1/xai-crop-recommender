@@ -1,0 +1,120 @@
+
+=======================================================
+HIGH ACCURACY CROP RECOMMENDATION MODEL - RCA
+=======================================================
+Training Date: 2025-12-08 19:21:54
+Model Name: RCA (Robust Crop Advisor)
+Target Location: D:\semester 7\skripsi\code\xai new\models\pretrained
+
+=======================================================
+MODEL PERFORMANCE SUMMARY
+=======================================================
+Test Accuracy:    0.9818 (98.18%)
+Test Precision:   0.9831
+Test Recall:      0.9818
+Test F1-Score:    0.9818
+
+Training Accuracy:  0.9841
+Validation Accuracy: 0.9818
+
+Generalization Gap (Train-Test): 0.0023
+Overfitting Level: Minimal (< 0.02)
+
+=======================================================
+MODEL ARCHITECTURE
+=======================================================
+Input Features: 7 
+Features: N, P, K, Temperature, Humidity, ph, Rainfall
+Number of Classes: 22
+Classes: apple, banana, blackgram, chickpea, coconut, coffee, cotton, grapes, jute, kidneybeans, lentil, maize, mango, mothbeans, mungbean, muskmelon, orange, papaya, pigeonpeas, pomegranate, rice, watermelon
+Hidden Layer Size: 256
+Dropout Rate: 0.3
+Total Parameters: 302,998
+
+=======================================================
+TRAINING CONFIGURATION
+=======================================================
+Epochs Trained: 55
+Batch Size: 32
+Learning Rate: 0.001
+Weight Decay: 0.0001
+Early Stopping Patience: 50
+Data Augmentation: Yes
+Model Averaging: Yes
+
+=======================================================
+DATASET INFORMATION
+=======================================================
+Total Samples: 2200
+Training Samples: 1760 (80.0%)
+Validation Samples: 220 (10.0%)
+Test Samples: 220 (10.0%)
+
+Class Distribution:
+- apple               :  100 samples (  4.5%)
+- banana              :  100 samples (  4.5%)
+- blackgram           :  100 samples (  4.5%)
+- chickpea            :  100 samples (  4.5%)
+- coconut             :  100 samples (  4.5%)
+- coffee              :  100 samples (  4.5%)
+- cotton              :  100 samples (  4.5%)
+- grapes              :  100 samples (  4.5%)
+- jute                :  100 samples (  4.5%)
+- kidneybeans         :  100 samples (  4.5%)
+- lentil              :  100 samples (  4.5%)
+- maize               :  100 samples (  4.5%)
+- mango               :  100 samples (  4.5%)
+- mothbeans           :  100 samples (  4.5%)
+- mungbean            :  100 samples (  4.5%)
+- muskmelon           :  100 samples (  4.5%)
+- orange              :  100 samples (  4.5%)
+- papaya              :  100 samples (  4.5%)
+- pigeonpeas          :  100 samples (  4.5%)
+- pomegranate         :  100 samples (  4.5%)
+- rice                :  100 samples (  4.5%)
+- watermelon          :  100 samples (  4.5%)
+
+=======================================================
+PER-CLASS PERFORMANCE (TEST SET)
+=======================================================
+- ✅ apple               : 1.0000 (100.00%)
+- ✅ banana              : 1.0000 (100.00%)
+- ✅ blackgram           : 1.0000 (100.00%)
+- ✅ chickpea            : 1.0000 (100.00%)
+- ✅ coconut             : 0.9000 (90.00%)
+- ✅ coffee              : 1.0000 (100.00%)
+- ✅ cotton              : 1.0000 (100.00%)
+- ✅ grapes              : 1.0000 (100.00%)
+- ✅ jute                : 1.0000 (100.00%)
+- ✅ kidneybeans         : 1.0000 (100.00%)
+- ✅ lentil              : 0.9000 (90.00%)
+- ✅ maize               : 1.0000 (100.00%)
+- ✅ mango               : 1.0000 (100.00%)
+- ✅ mothbeans           : 1.0000 (100.00%)
+- ✅ mungbean            : 1.0000 (100.00%)
+- ✅ muskmelon           : 1.0000 (100.00%)
+- ✅ orange              : 0.9000 (90.00%)
+- ✅ papaya              : 1.0000 (100.00%)
+- ✅ pigeonpeas          : 1.0000 (100.00%)
+- ✅ pomegranate         : 1.0000 (100.00%)
+- ✅ rice                : 0.9000 (90.00%)
+- ✅ watermelon          : 1.0000 (100.00%)
+
+=======================================================
+FILES SAVED
+=======================================================
+1. Model File:         D:\semester 7\skripsi\code\xai new\models\pretrained\rca.pt
+2. Scaler:             D:\semester 7\skripsi\code\xai new\data\crop_recommendation\rca_scaler.pkl
+3. Label Encoder:      D:\semester 7\skripsi\code\xai new\data\crop_recommendation\rca_label_encoder.pkl
+4. Training Plot:      D:\semester 7\skripsi\code\xai new\reports\training\rca_training_plot.png
+5. This Report:        D:\semester 7\skripsi\code\xai new\reports\training\rca_training_report.txt
+
+=======================================================
+RECOMMENDATIONS
+=======================================================
+✅ EXCELLENT - Model ready for production deployment
+   Confidence level: Very High (> 98% accuracy)
+
+=======================================================
+END OF REPORT
+=======================================================

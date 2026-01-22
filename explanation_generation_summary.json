@@ -1,0 +1,21 @@
+{
+  "timestamp": "2025-12-09 13:09:42",
+  "total_time_seconds": 96.1125237941742,
+  "methods_generated": [
+    "control",
+    "grad",
+    "ig",
+    "itg",
+    "sg",
+    "shap",
+    "lime"
+  ],
+  "data_processed": [
+    "crop_recommendation"
+  ],
+  "models_processed": [
+    "rca"
+  ],
+  "n_test_samples": 100,
+  "output_directory": "explanations/"
+}
