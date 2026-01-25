@@ -220,30 +220,62 @@ print(f"ROC-AUC OVR: {auc:.6f}")
 print("\nClassification Report:\n")
 print(classification_report(y_test, preds, target_names=le.classes_))
 
-# ---- Learning curve: LOSS
-plt.figure(figsize=(6,4))
-plt.plot(train_loss_hist, label="Training Loss")
-plt.plot(val_loss_hist, label="Validation Loss")
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+import os
+import shap
+
+mpl.rcParams.update({
+    "font.family": "Times New Roman",
+    "font.size": 11,
+    "axes.titlesize": 12,
+    "axes.labelsize": 11,
+    "legend.fontsize": 10,
+})
+
+
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+# =======================
+# Global font setting
+# =======================
+mpl.rcParams['font.family'] = 'Times New Roman'
+mpl.rcParams['font.size'] = 11
+mpl.rcParams['axes.titlesize'] = 12
+mpl.rcParams['axes.labelsize'] = 11
+mpl.rcParams['legend.fontsize'] = 10
+
+# =======================
+# Learning curve: LOSS
+# =======================
+plt.figure(figsize=(6, 4))
+plt.plot(train_loss_hist, label="Training Loss", color="#fb0264", linewidth=2)
+plt.plot(val_loss_hist, label="Validation Loss", color="#027cf4", linewidth=2)
+
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
 plt.title("Learning Curve (Loss)")
-plt.legend()
+plt.legend(frameon=False)
 plt.grid(alpha=0.3)
 plt.tight_layout()
-plt.savefig("learning_curve_loss.png", dpi=300)
+plt.savefig("learning_curve_loss.png", dpi=300, bbox_inches="tight")
 plt.show()
 
-# ---- Learning curve: ACCURACY
-plt.figure(figsize=(6,4))
-plt.plot(train_acc_hist, label="Training Accuracy")
-plt.plot(val_acc_hist, label="Validation Accuracy")
+# =======================
+# Learning curve: ACCURACY
+# =======================
+plt.figure(figsize=(6, 4))
+plt.plot(train_acc_hist, label="Training Accuracy", color="#fb0264", linewidth=2)
+plt.plot(val_acc_hist, label="Validation Accuracy", color="#027cf4", linewidth=2)
+
 plt.xlabel("Epoch")
 plt.ylabel("Accuracy")
 plt.title("Learning Curve (Accuracy)")
-plt.legend()
+plt.legend(frameon=False)
 plt.grid(alpha=0.3)
 plt.tight_layout()
-plt.savefig("learning_curve_accuracy.png", dpi=300)
+plt.savefig("learning_curve_accuracy.png", dpi=300, bbox_inches="tight")
 plt.show()
 
 # =========================
@@ -371,6 +403,7 @@ else:
 
 print("\nSV shape:", sv.shape)
 
+
 # Global SHAP importance (aggregated)
 shap_abs_mean_global = np.mean(np.abs(sv), axis=(0, 2))
 imp_global = pd.DataFrame({
@@ -406,50 +439,86 @@ sv_class = sv[:, :, class_to_plot]
 ev = explainer.expected_value
 base_value = ev[class_to_plot] if isinstance(ev, (list, np.ndarray)) else ev
 
+# =========================
+# SHAP PLOTS (TNR + COLORS)
+# =========================
+import os
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+# Global font: Times New Roman
+mpl.rcParams.update({
+    "font.family": "Times New Roman",
+    "font.size": 11,
+    "axes.titlesize": 12,
+    "axes.labelsize": 11,
+    "legend.fontsize": 10,
+})
+
 OUTDIR = "shap_outputs2"
 os.makedirs(OUTDIR, exist_ok=True)
 
-# Global importance plot
+# --- color palette
+COLOR_BLUE = "#027cf4"   # global importance
+COLOR_PINK = "#fb0264"   # bar plot
+
+# Global importance plot (BLUE)
 plt.figure(figsize=(8, 4))
-plt.barh(imp_global["feature"][::-1], imp_global["mean_abs_shap"][::-1])
+plt.barh(
+    imp_global["feature"][::-1],
+    imp_global["mean_abs_shap"][::-1],
+    color=COLOR_BLUE
+)
 plt.xlabel("Mean(|SHAP|) across classes & samples")
 plt.title("Global Feature Importance (SHAP, aggregated)")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, "global_importance_aggregated.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, "global_importance_aggregated.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
-# Beeswarm
+# Beeswarm (default coloring by feature value; keep it)
 plt.figure()
 shap.summary_plot(sv_class, X_explain, feature_names=feature_names, show=False)
 plt.title(f"SHAP Summary (Beeswarm) — Class: {class_name}")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, f"summary_beeswarm_class_{class_to_plot}.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, f"summary_beeswarm_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
-# Bar
+# Bar (PINK)
 plt.figure()
-shap.summary_plot(sv_class, X_explain, feature_names=feature_names, plot_type="bar", show=False)
+shap.summary_plot(
+    sv_class,
+    X_explain,
+    feature_names=feature_names,
+    plot_type="bar",
+    show=False,
+    color=COLOR_PINK
+)
 plt.title(f"SHAP Summary (Bar) — Class: {class_name}")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, f"summary_bar_class_{class_to_plot}.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, f"summary_bar_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
-# Violin
+# Violin (default coloring by feature value; keep it)
 plt.figure()
 shap.summary_plot(sv_class, X_explain, feature_names=feature_names, plot_type="violin", show=False)
 plt.title(f"SHAP Violin — Class: {class_name}")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, f"violin_class_{class_to_plot}.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, f"violin_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
 # Dependence (top 5 global)
 top_features = imp_global["feature"].head(5).tolist()
 for f in top_features:
     plt.figure()
-    shap.dependence_plot(f, sv_class, X_explain, feature_names=feature_names, interaction_index="auto", show=False)
+    shap.dependence_plot(
+        f, sv_class, X_explain,
+        feature_names=feature_names,
+        interaction_index="auto",
+        show=False
+    )
     plt.title(f"Dependence Plot: {f} (Class: {class_name})")
     plt.tight_layout()
-    plt.savefig(os.path.join(OUTDIR, f"dependence_{f}_class_{class_to_plot}.png"), dpi=200)
+    plt.savefig(os.path.join(OUTDIR, f"dependence_{f}_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
     plt.close()
 
 # Waterfall (sample 0)
@@ -462,7 +531,7 @@ plt.figure()
 shap.plots.waterfall(exp_i, show=False)
 plt.title(f"Waterfall (sample {i}) — Class: {class_name}")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, f"waterfall_sample_{i}_class_{class_to_plot}.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, f"waterfall_sample_{i}_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
 # Force plot HTML
@@ -475,7 +544,7 @@ plt.figure()
 shap.decision_plot(base_value, sv_class[:ns], X_explain[:ns], feature_names=feature_names, show=False)
 plt.title(f"Decision Plot (first {ns} samples) — Class: {class_name}")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, f"decision_plot_class_{class_to_plot}.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, f"decision_plot_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
 # Heatmap
@@ -489,7 +558,7 @@ plt.figure()
 shap.plots.heatmap(exp_all, show=False)
 plt.title(f"SHAP Heatmap — Class: {class_name}")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, f"heatmap_class_{class_to_plot}.png"), dpi=200)
+plt.savefig(os.path.join(OUTDIR, f"heatmap_class_{class_to_plot}.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
 print("\n✅ Done. Outputs saved:")

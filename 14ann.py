@@ -220,31 +220,65 @@ print(f"ROC-AUC OVR: {auc:.6f}")
 print("\nClassification Report:\n")
 print(classification_report(y_test, preds, target_names=le.classes_))
 
-# ---- Learning curve: LOSS
-plt.figure(figsize=(6,4))
-plt.plot(train_loss_hist, label="Training Loss")
-plt.plot(val_loss_hist, label="Validation Loss")
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+import os
+import shap
+
+mpl.rcParams.update({
+    "font.family": "Times New Roman",
+    "font.size": 11,
+    "axes.titlesize": 12,
+    "axes.labelsize": 11,
+    "legend.fontsize": 10,
+})
+
+
+import matplotlib.pyplot as plt
+import matplotlib as mpl
+
+# =======================
+# Global font setting
+# =======================
+mpl.rcParams['font.family'] = 'Times New Roman'
+mpl.rcParams['font.size'] = 11
+mpl.rcParams['axes.titlesize'] = 12
+mpl.rcParams['axes.labelsize'] = 11
+mpl.rcParams['legend.fontsize'] = 10
+
+# =======================
+# Learning curve: LOSS
+# =======================
+plt.figure(figsize=(6, 4))
+plt.plot(train_loss_hist, label="Training Loss", color="#fb0264", linewidth=2)
+plt.plot(val_loss_hist, label="Validation Loss", color="#027cf4", linewidth=2)
+
 plt.xlabel("Epoch")
 plt.ylabel("Loss")
 plt.title("Learning Curve (Loss)")
-plt.legend()
+plt.legend(frameon=False)
 plt.grid(alpha=0.3)
 plt.tight_layout()
-plt.savefig("learning_curve_loss.png", dpi=300)
+plt.savefig("learning_curve_loss.png", dpi=300, bbox_inches="tight")
 plt.show()
 
-# ---- Learning curve: ACCURACY
-plt.figure(figsize=(6,4))
-plt.plot(train_acc_hist, label="Training Accuracy")
-plt.plot(val_acc_hist, label="Validation Accuracy")
+# =======================
+# Learning curve: ACCURACY
+# =======================
+plt.figure(figsize=(6, 4))
+plt.plot(train_acc_hist, label="Training Accuracy", color="#fb0264", linewidth=2)
+plt.plot(val_acc_hist, label="Validation Accuracy", color="#027cf4", linewidth=2)
+
 plt.xlabel("Epoch")
 plt.ylabel("Accuracy")
 plt.title("Learning Curve (Accuracy)")
-plt.legend()
+plt.legend(frameon=False)
 plt.grid(alpha=0.3)
 plt.tight_layout()
-plt.savefig("learning_curve_accuracy.png", dpi=300)
+plt.savefig("learning_curve_accuracy.png", dpi=300, bbox_inches="tight")
 plt.show()
+
+
 
 # =========================
 # 6) Confusion Matrix (paper-ready): raw + normalized
@@ -420,7 +454,28 @@ print("SV shape:", sv.shape)  # (N_samples, n_features, n_classes)
 
 # ============================================================
 # B) 4.1 GLOBAL OVERALL: bar + beeswarm + violin (agregat 100 sampel)
+#    Rules:
+#    - Font: Times New Roman (global rcParams)
+#    - Global bar color: #027cf4
+#    - SHAP bar plot color: #fb0264 (jika ada bar summary_plot)
+#    - dpi=300 + bbox_inches="tight"
 # ============================================================
+
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+# Pastikan font global sudah diset (kalau belum ada di atas, aktifkan ini)
+mpl.rcParams.update({
+    "font.family": "Times New Roman",
+    "font.size": 11,
+    "axes.titlesize": 12,
+    "axes.labelsize": 11,
+    "legend.fontsize": 10,
+})
+
+COLOR_BLUE = "#dae8fc"   # untuk bar global manual (plt.barh)
+COLOR_PINK = "#e1d5e7"   # untuk SHAP bar (summary_plot plot_type="bar")
+
 # Mean(|SHAP|) across samples & classes
 shap_abs_mean_global = np.mean(np.abs(sv), axis=(0, 2))  # (features,)
 
@@ -431,19 +486,24 @@ imp_global = pd.DataFrame({
 
 imp_global.to_csv(os.path.join(OUTDIR, "shap_global_importance_overall.csv"), index=False)
 
-# ---- Global bar
+# ---- Global bar (BLUE)
 plt.figure(figsize=(8, 4))
-plt.barh(imp_global["feature"][::-1], imp_global["mean_abs_shap"][::-1])
+plt.barh(
+    imp_global["feature"][::-1],
+    imp_global["mean_abs_shap"][::-1],
+    color=COLOR_BLUE
+)
 plt.xlabel("Mean(|SHAP|) across samples & classes")
 plt.title("Global Feature Importance (SHAP) — Overall")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, "global_importance_overall.png"), dpi=300)
+plt.savefig(os.path.join(OUTDIR, "global_importance_overall.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
-# ---- Beeswarm overall untuk multi-class:
+# ---- Beeswarm overall multi-class:
 # Agregasi mean abs antar kelas per sampel → (N,F)
 sv_abs_mean_overall = np.mean(np.abs(sv), axis=2)  # (N, F)
 
+plt.figure()
 shap.summary_plot(
     sv_abs_mean_overall, X_explain_global,
     feature_names=feature_names,
@@ -451,10 +511,11 @@ shap.summary_plot(
 )
 plt.title("SHAP Beeswarm — Overall (mean |SHAP| across classes)")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, "beeswarm_overall_meanabs.png"), dpi=300)
+plt.savefig(os.path.join(OUTDIR, "beeswarm_overall_meanabs.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
 # ---- Violin overall
+plt.figure()
 shap.summary_plot(
     sv_abs_mean_overall, X_explain_global,
     feature_names=feature_names,
@@ -463,13 +524,17 @@ shap.summary_plot(
 )
 plt.title("SHAP Violin — Overall (mean |SHAP| across classes)")
 plt.tight_layout()
-plt.savefig(os.path.join(OUTDIR, "violin_overall_meanabs.png"), dpi=300)
+plt.savefig(os.path.join(OUTDIR, "violin_overall_meanabs.png"), dpi=300, bbox_inches="tight")
 plt.close()
 
 # ============================================================
 # C) 4.1 CLASS-WISE GLOBAL: papaya vs mungbean (50 sampel per kelas)
 #    Output: beeswarm + bar + violin per kelas
+#    Rules:
+#    - Beeswarm/Violin: default color map (by feature value)
+#    - Bar: color = #fb0264
 # ============================================================
+
 for cname in target_class_names:
     cidx = target_class_idx[cname]
     mask = (y_explain_global == cidx)
@@ -478,6 +543,7 @@ for cname in target_class_names:
     sv_c = sv[mask, :, cidx]             # (n_per_class, F) kontribusi untuk kelas yang sama
 
     # ---- Beeswarm per kelas
+    plt.figure()
     shap.summary_plot(
         sv_c, X_c,
         feature_names=feature_names,
@@ -485,22 +551,25 @@ for cname in target_class_names:
     )
     plt.title(f"SHAP Beeswarm — Class-wise Global: {cname}")
     plt.tight_layout()
-    plt.savefig(os.path.join(OUTDIR, f"beeswarm_classwise_{cname}.png"), dpi=300)
+    plt.savefig(os.path.join(OUTDIR, f"beeswarm_classwise_{cname}.png"), dpi=300, bbox_inches="tight")
     plt.close()
 
-    # ---- Bar per kelas (mean abs shap untuk kelas itu)
+    # ---- Bar per kelas (PINK)
+    plt.figure()
     shap.summary_plot(
         sv_c, X_c,
         feature_names=feature_names,
         plot_type="bar",
-        show=False
+        show=False,
+        color=COLOR_PINK
     )
     plt.title(f"SHAP Bar — Class-wise Global: {cname}")
     plt.tight_layout()
-    plt.savefig(os.path.join(OUTDIR, f"bar_classwise_{cname}.png"), dpi=300)
+    plt.savefig(os.path.join(OUTDIR, f"bar_classwise_{cname}.png"), dpi=300, bbox_inches="tight")
     plt.close()
 
     # ---- Violin per kelas
+    plt.figure()
     shap.summary_plot(
         sv_c, X_c,
         feature_names=feature_names,
@@ -509,8 +578,9 @@ for cname in target_class_names:
     )
     plt.title(f"SHAP Violin — Class-wise Global: {cname}")
     plt.tight_layout()
-    plt.savefig(os.path.join(OUTDIR, f"violin_classwise_{cname}.png"), dpi=300)
+    plt.savefig(os.path.join(OUTDIR, f"violin_classwise_{cname}.png"), dpi=300, bbox_inches="tight")
     plt.close()
+
 
 # ============================================================
 # D) HEATMAP 1: Feature Correlation Heatmap (per kelas)
