@@ -158,3 +158,5 @@ metric_evals/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+/xai new/
