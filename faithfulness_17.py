@@ -23,11 +23,11 @@ data_name  = "crop_recommendation"
 model_name = "crop_ann"
 n_test     = 100
 
-methods = ["control", "grad", "ig", "itg", "sg", "shap"]
+methods = ["grad", "ig", "itg", "sg", "shap"]
 metrics = ["RIS", "RRS", "ROS"]
 
 # MULTIPLE STD VALUES - INI YANG BARU!
-std_values = [0.02, 0.03, 0.6, 0.2, 0.3, 0.4]
+std_values = [0.0]
 
 seed = 42
 n_jobs = 1
@@ -55,10 +55,10 @@ def compute_explanations(explainer, inputs, pred_classes):
 def build_param_dict_for_method(method: str, X_train_tensor: torch.Tensor, seed: int):
     param_dict = {"X_train": X_train_tensor}
 
-    if method == "control":
-        param_dict.update({"seed": seed})
-    elif method == "grad":
+    if method == "grad":
         param_dict.update({"absolute_value": False})
+    elif method == "itg":
+        param_dict.update({"seed": seed})
     elif method == "sg":
         param_dict.update({"n_samples": 500, "standard_deviation": 0.4, "seed": seed})
     elif method == "ig":

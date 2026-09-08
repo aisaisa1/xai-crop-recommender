@@ -6,11 +6,11 @@ import numpy as np
 import torch
 from torch import nn
 import torch.nn.functional as F
-
 # =========================
 # Custom Crop ANN (7 fitur, multiclass)
-# Format arsitektur mengikuti kode kamu:
-# 7 -> 128 -> 64 -> num_classes (+ dropout)
+# Arsitektur PERSIS sama dengan training:
+# 7 -> 128 -> 64 -> num_classes 
+# Dropout: 0.2 -> 0.1 (SAMA PERSIS!)
 # =========================
 class CropANN(nn.Module):
     def __init__(self, input_dim: int, num_classes: int):
@@ -22,18 +22,18 @@ class CropANN(nn.Module):
         self.label_encoder = None
         self.feature_names = None
 
+        # ⚠️ HARUS SAMA PERSIS dengan training!
         self.net = nn.Sequential(
             nn.Linear(input_dim, 128),
             nn.ReLU(),
-            nn.Dropout(0.3),
+            nn.Dropout(0.2),      # ← SAMA: 0.2 (bukan 0.3!)
             nn.Linear(128, 64),
             nn.ReLU(),
-            nn.Dropout(0.2),
-            nn.Linear(64, num_classes)  # logits
+            nn.Dropout(0.1),      # ← SAMA: 0.1 (bukan 0.2!)
+            nn.Linear(64, num_classes)
         )
 
     def _preprocess(self, x):
-        # Kalau sudah tensor dari dataloader OpenXAI, jangan diubah jadi numpy (biar graph bisa dipakai Captum)
         if torch.is_tensor(x):
             x_t = x
         else:
@@ -43,18 +43,16 @@ class CropANN(nn.Module):
             if self.scaler is not None:
                 x_np = self.scaler.transform(x_np)
             x_t = torch.tensor(x_np, dtype=torch.float32)
-
         return x_t.float()
 
     def predict_with_logits(self, x):
         self.eval()
         x_t = self._preprocess(x)
-
-        # Penting untuk Captum (Grad/IG/SG/ITG):
-        # pastikan input require grad (tanpa torch.no_grad)
+        
+        # Penting untuk Captum: require_grad=True
         if torch.is_tensor(x_t) and not x_t.requires_grad:
             x_t = x_t.detach().clone().requires_grad_(True)
-
+            
         return self.net(x_t)
 
     def forward(self, x):
@@ -68,35 +66,13 @@ class CropANN(nn.Module):
         probs = self.forward(x).detach().cpu().numpy()
         return probs.argmax(axis=-1) if argmax else probs
 
-    def predict_layer(self, x, hidden_layer_idx=0, post_act=True):
-        self.eval()
-        x_t = self._preprocess(x)
-
-        # Tidak perlu no_grad khusus di sini, tapi boleh (layer output saja)
-        with torch.no_grad():
-            if hidden_layer_idx == 0:
-                end = 1 if not post_act else 2
-                return self.net[:end](x_t)
-            elif hidden_layer_idx == 1:
-                end = 4 if not post_act else 5
-                return self.net[:end](x_t)
-            else:
-                raise ValueError("hidden_layer_idx hanya 0 atau 1 untuk arsitektur ini.")
-
 
 # =========================
-# LoadModel hook (agar openxai/__init__.py tidak error)
+# LoadModel dengan FIX PyTorch 2.6+
 # =========================
 def LoadModel(data_name: str, ml_model, pretrained: bool = True):
     """
-    Loader untuk OpenXAI. Kita dukung:
-      data_name = 'crop_recommendation'
-      ml_model  = 'crop_ann'
-    Artifacts:
-      - models/pretrained/ann_crop_recommendation.pt
-      - data/crop_recommendation/scaler.pkl
-      - data/crop_recommendation/label_encoder.pkl
-      - data/crop_recommendation/feature_names.pkl
+    Loader untuk OpenXAI dengan support PyTorch 2.6+
     """
     if not pretrained:
         raise NotImplementedError("Hanya mendukung pretrained=True.")
@@ -104,20 +80,15 @@ def LoadModel(data_name: str, ml_model, pretrained: bool = True):
     if data_name != "crop_recommendation" or ml_model != "crop_ann":
         raise NotImplementedError("Hanya mendukung crop_recommendation + crop_ann.")
 
-    # base_dir = .../openxai
     base_dir = os.path.dirname(__file__)
-
-    # project_root = .../ (parent dari folder openxai)
     project_root = os.path.dirname(base_dir)
 
-    # ambil dari project root agar konsisten dengan ReturnTrainTestX / dataloader
     model_path = os.path.join(project_root, "models", "pretrained", "ann_crop_recommendation.pt")
-    data_dir   = os.path.join(project_root, "data", "crop_recommendation")
+    data_dir = os.path.join(project_root, "data", "crop_recommendation")
 
-
-    scaler_path  = os.path.join(data_dir, "scaler.pkl")
+    scaler_path = os.path.join(data_dir, "scaler.pkl")
     encoder_path = os.path.join(data_dir, "label_encoder.pkl")
-    feat_path    = os.path.join(data_dir, "feature_names.pkl")
+    feat_path = os.path.join(data_dir, "feature_names.pkl")
 
     for p in [model_path, scaler_path, encoder_path, feat_path]:
         if not os.path.exists(p):
@@ -134,8 +105,20 @@ def LoadModel(data_name: str, ml_model, pretrained: bool = True):
     num_classes = len(le.classes_)
 
     model = CropANN(input_dim=input_dim, num_classes=num_classes)
-    state = torch.load(model_path, map_location="cpu")
-    model.load_state_dict(state)
+    
+    # 🔧 FIX PYTORCH 2.6+: tambahkan weights_only=False
+    try:
+        checkpoint = torch.load(model_path, map_location="cpu", weights_only=False)
+    except TypeError:
+        # Fallback untuk PyTorch < 2.6 yang tidak punya weights_only
+        checkpoint = torch.load(model_path, map_location="cpu")
+    
+    # Handle both formats: checkpoint dict atau state_dict langsung
+    if isinstance(checkpoint, dict) and 'model_state_dict' in checkpoint:
+        model.load_state_dict(checkpoint['model_state_dict'])
+    else:
+        model.load_state_dict(checkpoint)
+        
     model.eval()
 
     model.scaler = scaler

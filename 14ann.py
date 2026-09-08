@@ -74,7 +74,7 @@ class ANN(nn.Module):
 # =========================
 def train_torch_model_with_history(
     X_tr, y_tr, X_val, y_val,
-    epochs=100, batch_size=32, lr=1e-3, seed=537
+    epochs=300, batch_size=32, lr=1e-3, seed=537
 ):
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -171,7 +171,7 @@ for fold, (tr_idx, te_idx) in enumerate(skf.split(X_scaled, y_enc), start=1):
 
     model_cv, _, _, _, _ = train_torch_model_with_history(
         X_tr2, y_tr2, X_val, y_val,
-        epochs=100, batch_size=32, lr=1e-3, seed=537+fold
+        epochs=300, batch_size=32, lr=1e-3, seed=537+fold
     )
 
     acc, prec, rec, f1, auc, _, _ = eval_metrics_multiclass(model_cv, X_te, y_te)
@@ -205,7 +205,7 @@ X_tr2, X_val, y_tr2, y_val = train_test_split(
 
 model, train_loss_hist, val_loss_hist, train_acc_hist, val_acc_hist = train_torch_model_with_history(
     X_tr2, y_tr2, X_val, y_val,
-    epochs=100, batch_size=32, lr=1e-3, seed=537
+    epochs=300, batch_size=32, lr=1e-3, seed=537
 )
 
 acc, prec, rec, f1, auc, preds, probs = eval_metrics_multiclass(model, X_test, y_test)
@@ -561,7 +561,7 @@ for cname in target_class_names:
         feature_names=feature_names,
         plot_type="bar",
         show=False,
-        color=COLOR_PINK
+        color="#b6019f"
     )
     plt.title(f"SHAP Bar — Class-wise Global: {cname}")
     plt.tight_layout()

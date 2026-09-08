@@ -10,13 +10,19 @@
       "seed": 42
     },
     "grad": {
-      "absolute_value": false
+      "absolute_value": false,
+      "seed": 42
     },
     "ig": {
       "method": "gausslegendre",
-      "multiply_by_inputs": false
+      "multiply_by_inputs": false,
+      "n_samples": 500,
+      "seed": 42
     },
-    "itg": {},
+    "itg": {
+      "n_samples": 500,
+      "seed": 42
+    },
     "sg": {
       "n_samples": 500,
       "standard_deviation": 0.4,
@@ -24,6 +30,7 @@
     },
     "shap": {
       "n_samples": 500,
+      "standard_deviation": 0.4,
       "model_impl": "torch",
       "seed": 42
     }
